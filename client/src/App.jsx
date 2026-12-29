@@ -2,6 +2,9 @@ import React, { createContext, useContext, useEffect, useMemo, useState } from "
 import { Routes, Route, Link, NavLink, useNavigate, useParams } from "react-router-dom";
 import { ShoppingBag, Search, Menu, X, UserRound, Heart, ArrowRight, Leaf, ShieldCheck, Truck, Phone, MapPin, Instagram, Facebook, Plus, Minus, Trash2, Star, ChevronRight, PackageCheck, LogOut } from "lucide-react";
 import api from "./api";
+import "./styles.css";
+import AdminDashboard from "./AdminDashboard";
+
 
 const CartContext = createContext( null );
 
@@ -15,17 +18,18 @@ const fallbackProducts = [
     {    _id: "p1", name: "Cow Dung Cakes",
          nameHi: "गोबर के कंडे", price: 50, category: "Gau Pooja",
          description: "Traditional, eco-friendly fuel for havan and daily rituals.",
-         image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ_WQ6rkuIYrOZYc-9Rzx0UmpIRpsFHTl-kQQRng2ZLo4JmzQANlhnYhzvv&s=10", 
+         image: "https://thumbs.dreamstime.com/b/cow-dung-cakes-gobar-upla-indian-rituals-die-hawan-buffalo-200364916.jpg", 
          featured: true
     },
     { _id: "p2", name: "Dhoop Batti", 
         nameHi: "धूपबत्ती", price: 80, category: "Pooja Essentials",
          description: "Natural dhoop for a peaceful and fragrant home.", 
-         image: "https://m.media-amazon.com/images/I/91giiHQLcgL._AC_UF894,1000_QL80_.jpg", 
+         image: "https://5.imimg.com/data5/SELLER/Default/2023/10/351270421/DM/FU/WJ/61745804/gomay-dhoop-batti-500x500.png", 
          featured: true 
     },
-    { _id: "p3", name: "Agarbatti", nameHi: "अगरबत्ती", price: 60, category: "Pooja Essentials", description: "A gentle fragrance for your daily prayer routine.", image: "https://rukmini1.flixcart.com/image/1500/1500/xif0q/incense-stick/o/a/m/agarbatti-gugar-1-1-200-1-200-vijay-enterprise-original-imahf77h5symjunz.jpeg?q=70", featured: true },
-    { _id: "p4", name: "Mosquito Agarbatti", nameHi: "मच्छर अगरबत्ती", price: 90, category: "Pooja Essentials", description: "A traditional herbal-style mosquito incense product.", image: "https://5.imimg.com/data5/SELLER/Default/2026/6/617564267/CD/UF/LP/256510693/mosquitoe-incense-macchar-agarbatti-500x500.jpeg" },
+    { _id: "p3", name: "Agarbatti",
+         nameHi: "अगरबत्ती", price: 60, category: "Pooja Essentials", description: "A gentle fragrance for your daily prayer routine.", image: "https://shouryakriti.com/images/products/agarbatti-hero.jpg", featured: true },
+    { _id: "p4", name: "Mosquito Agarbatti", nameHi: "मच्छर अगरबत्ती", price: 90, category: "Pooja Essentials", description: "A traditional herbal-style mosquito incense product.", image: "https://tiimg.tistatic.com/fp/1/006/523/mosquito-agarbatti-incense-sticks-109.jpg" },
     { _id: "p5", name: "Organic Manure", nameHi: "जैविक खाद", price: 120, category: "Organic Farming", description: "Cow-dung based organic manure for gardens and plants.", image: "https://5.imimg.com/data5/SELLER/Default/2025/9/542555423/ZD/IX/RD/119659706/organic-jaivik-khad.jpg" },
     { _id: "p6", name: "Gomutra Ark", nameHi: "गोमूत्र अर्क", price: 150, category: "Gau Products", description: "Traditional distillate product. Use only as directed on the label.", image: "https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?w=900" },
     { _id: "p7", name: "Natural Cleaner", nameHi: "प्राकृतिक क्लीनर", price: 110, category: "Home Care", description: "A home-cleaning product inspired by traditional ingredients.", image: "https://images.unsplash.com/photo-1602143407151-7111542de6e8?w=900" },
@@ -80,8 +84,7 @@ function App() {
                         <Contact />} />
                     <Route path="/account" element={
                         <Account />} />
-                    <Route path="/admin" element={
-                        <Admin />} />
+                    <Route path="/admin" element={<AdminDashboard />} />
 
                     <Route path="*" element={
                         <NotFound />} />
@@ -211,72 +214,83 @@ function SectionTitle( { eyebrow, title, desc } ) {
     </div>
 }
 
-function ProductCard( { product } ) {
-
+function ProductCard({ product }) {
     const { add } = useCart();
-    return <article className="product-card">
+    const hasRating =
+        Number.isFinite(Number(product.rating)) &&
+        Number(product.rating) > 0;
 
-        <Link to={`/products/${product._id}`} className="product-image">
+    return (
+        <article className="product-card">
+            <Link
+                to={`/products/${product._id}`}
+                className="product-image product-card-image-frame"
+            >
+                <img
+                    className="product-card-image"
+                    src={product.image}
+                    alt={product.nameHi || product.name}
+                    loading="lazy"
+                />
 
-            <img src={product.image} alt={product.nameHi || product.name} />
-            {product.featured &&
-                <span className="product-tag">लोकप्रिय
-                </span>}
-
-            <button className="quick-view" onClick={e => {
-                e.preventDefault(); add( product )
-            }} aria-label="Add to cart">
-
-                <ShoppingBag size={17} />
-
-            </button>
-        </Link>
-        <div className="product-info">
-
-            <span className="product-category">{product.category}
-            </span>
-
-            <Link to={`/products/${product._id}`}>
-                <h3>{product.nameHi || product.name}
-                </h3>
-                <p>{product.name}
-                </p>
+                
             </Link>
 
-            <div className="product-bottom">
+            <div className="product-info">
+                <span className="product-category">
+                    {product.category}
+                </span>
 
-                <b>₹{product.price}
-                </b>
+                <Link
+                    to={`/products/${product._id}`}
+                    className="product-title-link"
+                >
+                    <h3>{product.nameHi || product.name}</h3>
+                    <p>{product.name}</p>
+                </Link>
 
-                <button className="add-btn" onClick={() => add( product )}>
-                    <Plus size={15} /> Add
-                </button>
+                {hasRating && (
+                    <div className="product-rating">
+                        <Star size={13} fill="currentColor" />
+                        {Number(product.rating).toFixed(1)}
+                        {Number(product.reviewCount) > 0 && (
+                            <span>({product.reviewCount} reviews)</span>
+                        )}
+                    </div>
+                )}
 
+                <div className="product-bottom">
+                    <b>₹{product.price}</b>
+                    <button
+                        className="add-btn"
+                        onClick={() => add(product)}
+                    >
+                        <Plus size={15} /> Add
+                    </button>
+                </div>
             </div>
-        </div>
-    </article>
-
+        </article>
+    );
 }
 
 
+
+
 function Home() {
-
     const [products, setProducts] = useState(fallbackProducts);
-
     const [currentSlide, setCurrentSlide] = useState(0);
 
     const cowImages = [
-        "https://img.magnific.com/premium-psd/cow-calf-with-traditional-ornaments-illustration_895449-1982.jpg?semt=ais_hybrid&w=740&q=80",
-        "https://i.pinimg.com/564x/6f/39/25/6f3925d2649f5c03e2974d24566b9e8e.jpg",
-        "https://static.vecteezy.com/system/resources/thumbnails/078/774/319/small/mother-cow-and-calf-together-in-cozy-barn-setting-surrounded-by-straw-and-warm-light-free-photo.jpeg",
-        "https://i.ytimg.com/vi/ZGBb0gMH9sU/sddefault.jpg"
+        "https://t3.ftcdn.net/jpg/22/23/92/76/360_F_2223927699_zdE1TrxDHtcEc5of9NxDKsFcrhTs8XZV.jpg",
+        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRISzei0Fk1iaNPzSUMDkSXphpRsYi73RHqjrX3CG-MYg&s=10",
+        "https://gowardhangaushala.com/media/gallery/cow.webp",
+        "https://i.pinimg.com/originals/db/e8/e9/dbe8e921903204dde45e0247787dc923.png?nii=t"
     ];
 
     useEffect(() => {
         api.get("/products")
             .then(r => setProducts(r.data))
-            .catch(() => {
-            });
+            .catch(() => {});
     }, []);
 
     useEffect(() => {
@@ -287,24 +301,13 @@ function Home() {
         return () => clearInterval(sliderTimer);
     }, []);
 
-    const previousSlide = () => {
-        setCurrentSlide(prev =>
-            (prev - 1 + cowImages.length) % cowImages.length
-        );
-    };
-
     const nextSlide = () => {
-        setCurrentSlide(prev =>
-            (prev + 1) % cowImages.length
-        );
+        setCurrentSlide(prev => (prev + 1) % cowImages.length);
     };
 
     return <>
-
         <section className="hero">
-
             <div className="hero-copy">
-
                 <span className="eyebrow">
                     <Leaf size={15} /> शुद्धता • परंपरा • विश्वास
                 </span>
@@ -322,7 +325,6 @@ function Home() {
                 </p>
 
                 <div className="hero-buttons">
-
                     <Link className="btn btn-gold" to="/products">
                         अभी खरीदें
                         <ArrowRight size={17} />
@@ -331,41 +333,35 @@ function Home() {
                     <Link className="btn btn-outline" to="/about">
                         हमारे बारे में
                     </Link>
-
                 </div>
 
                 <div className="hero-proof">
-
                     <span>
                         <ShieldCheck /> भरोसेमंद उत्पाद
                     </span>
-
                     <span>
                         <Leaf /> प्रकृति के अनुकूल
                     </span>
-
-                </div>
-
-            </div>
-
-                    <div className="hero-visual">
-                <div className="hero-photo cow-slider-container">
-                    <img
-                        key={currentSlide}
-                        src={cowImages[currentSlide]}
-                        alt="गौशाला"
-                        className="cow-slider-image"
-                        onClick={nextSlide}
-                        title="अगली तस्वीर देखने के लिए क्लिक करें"
-                    />
-
                 </div>
             </div>
+
+            
+<div className="hero-visual">
+    <div className="hero-photo cow-slider-container">
+        <img
+            key={currentSlide}
+            src={cowImages[currentSlide]}
+            alt="गौशाला"
+            className="cow-slider-image"
+            onClick={nextSlide}
+            title="अगली तस्वीर देखने के लिए क्लिक करें"
+        />
+    </div>
+</div>
 
         </section>
 
         <section className="trust-row">
-
             <div>
                 <Leaf />
                 <b>प्राकृतिक सोच</b>
@@ -389,11 +385,9 @@ function Home() {
                 <b>गौ सेवा का संकल्प</b>
                 <small>सेवा और संवेदना</small>
             </div>
-
         </section>
 
-        <section className="section">
-
+        <section className="section home-popular-products">
             <SectionTitle
                 eyebrow="हमारे लोकप्रिय उत्पाद"
                 title="परंपरा से बने, आपके लिए"
@@ -401,99 +395,69 @@ function Home() {
             />
 
             <div className="product-grid">
-
                 {products.slice(0, 4).map(p =>
                     <ProductCard key={p._id} product={p} />
                 )}
-
             </div>
 
             <div className="center">
-
                 <Link className="btn btn-maroon" to="/products">
                     सभी उत्पाद देखें
                     <ArrowRight size={17} />
                 </Link>
-
             </div>
-
         </section>
 
         <section className="about-band">
-
             <div className="about-image">
-
                 <img
                     src="https://img.magnific.com/premium-psd/cow-calf-with-traditional-ornaments-illustration_895449-1982.jpg?semt=ais_hybrid&w=740&q=80"
                     alt="गाय"
                 />
-
             </div>
 
             <div>
-
-                <span className="eyebrow">
-                    हमारी पहचान
-                </span>
-
-                <h2>
-                    गौ सेवा और स्वदेशी उत्पादों का संगम
-                </h2>
-
+                <span className="eyebrow">हमारी पहचान</span>
+                <h2>गौ सेवा और स्वदेशी उत्पादों का संगम</h2>
                 <p>
                     अघन्या श्री गौ उत्पाद केंद्र का उद्देश्य गौ-आधारित
                     उपयोगी उत्पादों को लोगों तक पहुंचाना और गौ सेवा
                     के प्रति जागरूकता बढ़ाना है। हम परंपरा, स्वच्छता
                     और प्रकृति के सम्मान को साथ लेकर चलते हैं।
                 </p>
-
                 <Link className="text-link" to="/about">
                     हमारी कहानी पढ़ें
                     <ArrowRight size={16} />
                 </Link>
-
             </div>
-
         </section>
 
         <section className="section categories-section">
-
             <SectionTitle
                 eyebrow="अपनी जरूरत चुनें"
                 title="उत्पाद श्रेणियां"
             />
 
             <div className="category-grid">
-
                 {[
                     ["🪔", "Pooja Essentials", "पूजा सामग्री"],
                     ["🌱", "Organic Farming", "जैविक खेती"],
                     ["🐄", "Gau Products", "गौ उत्पाद"],
                     ["🏡", "Home Care", "घरेलू उपयोग"]
                 ].map(c => (
-
                     <Link
                         to={`/products?category=${encodeURIComponent(c[1])}`}
                         className="category-tile"
                         key={c[1]}
                     >
-
                         <span>{c[0]}</span>
-
                         <b>{c[2]}</b>
-
                         <small>{c[1]}</small>
-
                         <ChevronRight />
-
                     </Link>
-
                 ))}
-
             </div>
-
         </section>
-
     </>;
 }
 
@@ -571,50 +535,58 @@ function Products() {
 
 function ProductDetail() {
     const { id } = useParams();
-    const [ p, setP ] = useState( null );
-    const { add } = useCart(); useEffect( () => {
-        api.get( `/products/${id}` ).then( r => setP( r.data ) ).catch( () => setP( fallbackProducts.find( x => x._id === id ) || fallbackProducts[ 0 ] ) )
-    }, [ id ] ); if ( !p ) return <div className="page-wrap">Loading product...
-    </div>; return <div className="page-wrap">
+    const [ p, setP ] = useState(null);
+    const [ quantity, setQuantity ] = useState(1);
+    const [ selectedImage, setSelectedImage ] = useState("");
+    const { add } = useCart();
+    const navigate = useNavigate();
+
+    useEffect(() => {
+        setP(null);
+        setQuantity(1);
+        api.get(`/products/${id}`)
+            .then(r => setP(r.data))
+            .catch(() => setP(fallbackProducts.find(x => x._id === id) || null));
+    }, [id]);
+
+    useEffect(() => {
+        if (p) setSelectedImage(p.image || (Array.isArray(p.images) ? p.images[0] : ""));
+    }, [p]);
+
+    if (!p) return <div className="page-wrap"><div className="empty-state"><ShoppingBag /><h2>उत्पाद लोड हो रहा है...</h2><Link className="text-link" to="/products">सभी उत्पाद देखें</Link></div></div>;
+
+    const images = [...new Set([p.image, ...(Array.isArray(p.images) ? p.images : [])].filter(Boolean))];
+    const hasRating = Number.isFinite(Number(p.rating)) && Number(p.rating) > 0;
+    const addToCart = () => add(p, quantity);
+    const buyNow = () => {
+        add(p, quantity);
+        navigate("/checkout");
+    };
+
+    return <div className="page-wrap product-detail-page">
+        <div className="detail-breadcrumb"><Link to="/">Home</Link><ChevronRight size={14} /><Link to="/products">Products</Link><ChevronRight size={14} /><span>{p.nameHi || p.name}</span></div>
         <div className="detail-layout">
-            <div className="detail-image">
-                <img src={p.image} alt={p.name} />
+            <div className="detail-gallery">
+                <div className="detail-image">
+                    {selectedImage ? <img src={selectedImage} alt={p.nameHi || p.name} /> : <div className="detail-no-image">Image not available</div>}
+                </div>
+                {images.length > 1 && <div className="detail-thumbnails">{images.map((image, index) => <button key={`${image}-${index}`} className={selectedImage === image ? "active" : ""} onClick={() => setSelectedImage(image)} aria-label={`Show product image ${index + 1}`}><img src={image} alt={`${p.name} ${index + 1}`} /></button>)}</div>}
             </div>
             <div className="detail-copy">
-                <span className="product-category">{p.category}
-                </span>
-                <h1>{p.nameHi || p.name}
-                </h1>
-                <h3>{p.name}
-                </h3>
-                <div className="rating">
-                    <Star fill="currentColor" size={15} />
-                    <Star fill="currentColor" size={15} />
-                    <Star fill="currentColor" size={15} />
-                    <Star fill="currentColor" size={15} />
-                    <Star size={15} />
-                    <span>Customer favourite
-                    </span>
-                </div>
-                <div className="detail-price">₹{p.price}
-                </div>
-                <p>{p.description}
-                </p>
-                <div className="detail-perks">
-                    <span>
-                        <ShieldCheck /> Carefully prepared
-                    </span>
-                    <span>
-                        <PackageCheck /> Easy ordering
-                    </span>
-                </div>
-                <button className="btn btn-maroon" onClick={() => add( p )}>
-                    <ShoppingBag size={18} /> Add to Cart
-                </button>
-                <p className="muted-note">Final availability and delivery details are confirmed during order processing.
-                </p>
+                <span className="product-category">{p.category}</span>
+                <h1>{p.nameHi || p.name}</h1>
+                <h3>{p.name}</h3>
+                {hasRating ? <div className="rating"><Star fill="currentColor" size={16} /><b>{Number(p.rating).toFixed(1)} / 5</b><span>{Number(p.reviewCount) > 0 ? `${p.reviewCount} customer reviews` : "Customer rating"}</span></div> : <div className="rating rating-empty">अभी इस उत्पाद की कोई customer rating उपलब्ध नहीं है।</div>}
+                <div className="detail-price">₹{p.price}</div>
+                <p className="detail-description">{p.description || "इस उत्पाद की अधिक जानकारी जल्द उपलब्ध होगी।"}</p>
+                <div className="detail-stock"><span className="stock-dot" /> ऑर्डर के लिए उपलब्धता की पुष्टि checkout के समय होगी।</div>
+                <div className="detail-quantity"><b>Quantity</b><div className="qty-control"><button onClick={() => setQuantity(q => Math.max(1, q - 1))} aria-label="Decrease quantity"><Minus size={15} /></button><b>{quantity}</b><button onClick={() => setQuantity(q => q + 1)} aria-label="Increase quantity"><Plus size={15} /></button></div></div>
+                <div className="detail-actions"><button className="btn btn-outline-dark" onClick={addToCart}><ShoppingBag size={18} /> Add to Cart</button><button className="btn btn-maroon" onClick={buyNow}>Buy Now <ArrowRight size={17} /></button></div>
+                <div className="detail-perks"><span><ShieldCheck /> Carefully prepared</span><span><PackageCheck /> Easy ordering</span><span><Truck /> Delivery details at checkout</span></div>
+                <p className="muted-note">Product rating and reviews are shown only when provided by the store. Final availability and delivery details are confirmed during order processing.</p>
             </div>
         </div>
+        <section className="detail-extra"><h2>Product Description</h2><p>{p.description || "इस उत्पाद की अधिक जानकारी जल्द उपलब्ध होगी।"}</p><h3>Product information</h3><div><span>Product</span><b>{p.name}</b></div><div><span>Category</span><b>{p.category || "—"}</b></div><div><span>Price</span><b>₹{p.price}</b></div></section>
     </div>
 }
 
